@@ -1,0 +1,241 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted administrator membership marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Clustered copyright-safe news story with summary, verification status, sources, reactions, and live poll.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "summaryLines": { "type": "array" },
+        "fullReport": { "type": "string", "maxLength": 4500 },
+        "whyItMatters": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "category": {
+          "type": "string",
+          "enum": ["national", "politics", "economy", "tech", "international", "sports", "entertainment"]
+        },
+        "sources": { "type": "array" },
+        "sourceCount": { "type": "integer" },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified_multi", "developing", "single_source"]
+        },
+        "factCheck": { "type": "object" },
+        "videoLinks": { "type": "array" },
+        "isBreaking": { "type": "boolean" },
+        "isPinned": { "type": "boolean" },
+        "isManual": { "type": "boolean" },
+        "isDigest": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "timelineGroup": { "type": "string", "maxLength": 160 },
+        "timelineLabel": { "type": "string", "maxLength": 120 },
+        "pollQuestion": { "type": "string", "maxLength": 220 },
+        "pollOptions": { "type": "array" },
+        "pollCounts": { "type": "object" },
+        "reactions": { "type": "object" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publishedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "summaryLines",
+        "whyItMatters",
+        "category",
+        "sources",
+        "sourceCount",
+        "verificationStatus",
+        "isBreaking",
+        "isPinned",
+        "isManual",
+        "isDigest",
+        "imageUrl",
+        "pollQuestion",
+        "pollOptions",
+        "pollCounts",
+        "reactions",
+        "authorId",
+        "publishedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NewsSource": {
+      "title": "NewsSource",
+      "description": "RSS/feed news source configuration managed by admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "domain": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "rssUrl": { "type": "string", "minLength": 8, "maxLength": 400 },
+        "category": {
+          "type": "string",
+          "enum": ["national", "politics", "economy", "tech", "international", "sports", "entertainment"]
+        },
+        "enabled": { "type": "boolean" },
+        "lastSyncedAt": { "type": "string", "maxLength": 64 },
+        "articleCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "domain", "rssUrl", "category", "enabled", "lastSyncedAt", "articleCount", "createdAt", "updatedAt"]
+    },
+    "SponsorBanner": {
+      "title": "SponsorBanner",
+      "description": "Scheduled sponsor banner with slot placement and view/click analytics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "sponsorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 220 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "targetUrl": { "type": "string", "minLength": 8, "maxLength": 400 },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "slot": { "type": "string", "enum": ["header", "in-feed", "sidebar"] },
+        "startDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "endDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "active": { "type": "boolean" },
+        "views": { "type": "integer" },
+        "clicks": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "sponsorName",
+        "description",
+        "imageUrl",
+        "targetUrl",
+        "ctaLabel",
+        "slot",
+        "startDate",
+        "endDate",
+        "active",
+        "views",
+        "clicks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrefs": {
+      "title": "UserPrefs",
+      "description": "Reader topic follow preferences and saved bookmarks (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followedCategories": { "type": "array" },
+        "savedStoryIds": { "type": "array" },
+        "darkMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "followedCategories", "savedStoryIds", "darkMode", "updatedAt"]
+    },
+    "StoryVote": {
+      "title": "StoryVote",
+      "description": "Atomic record preventing duplicate reactions or poll votes per user per story.",
+      "type": "object",
+      "properties": {
+        "storyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["reaction", "poll"] },
+        "choice": { "type": "string", "enum": ["like", "love", "shock", "sad", "angry", "opt0", "opt1", "opt2"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storyId", "userId", "kind", "choice", "createdAt"]
+    },
+    "NewsSubmission": {
+      "title": "NewsSubmission",
+      "description": "Local citizen-reported news submission requiring admin approval before publication.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "details": { "type": "string", "minLength": 20, "maxLength": 4000 },
+        "category": {
+          "type": "string",
+          "enum": ["national", "politics", "economy", "tech", "international", "sports", "entertainment"]
+        },
+        "division": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "locationText": { "type": "string", "maxLength": 140 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "videoUrl": { "type": "string", "maxLength": 480 },
+        "sourceUrl": { "type": "string", "maxLength": 480 },
+        "reporterName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "publishedStoryId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "details",
+        "category",
+        "division",
+        "district",
+        "locationText",
+        "imageUrl",
+        "videoUrl",
+        "sourceUrl",
+        "reporterName",
+        "reporterUid",
+        "status",
+        "reviewNote",
+        "publishedStoryId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin role marker documents."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Public clustered news stories with reactions and poll counts."
+    },
+    "/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/NewsSource" },
+      "description": "Managed news RSS feed sources."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/SponsorBanner" },
+      "description": "Scheduled sponsor banners with view/click metrics."
+    },
+    "/userPrefs/{uid}": {
+      "schema": { "$ref": "#/entities/UserPrefs" },
+      "description": "Per-user followed categories, bookmarks, and theme preference."
+    },
+    "/storyVotes/{voteId}": {
+      "schema": { "$ref": "#/entities/StoryVote" },
+      "description": "Per-user reaction and poll vote records."
+    },
+    "/newsSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/NewsSubmission" },
+      "description": "Citizen-submitted local news awaiting admin moderation."
+    }
+  }
+}

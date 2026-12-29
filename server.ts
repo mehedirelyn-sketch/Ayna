@@ -1546,10 +1546,9 @@ function createApp() {
         res.status(503).json({ error: 'এই মুহূর্তে সংবাদ সংগ্রহ করা যায়নি। একটু পরে আবার চেষ্টা করুন।' });
         return;
       }
-      // Vercel CDN ৩ মিনিট cache রাখে, ফলে প্রতি ভিজিটে নতুন করে ফিড আনতে হয় না
-      if (!force) {
-        res.setHeader('Cache-Control', 'public, s-maxage=180, stale-while-revalidate=600');
-      }
+      // CDN শুধু পরের আপডেটের সময় পর্যন্ত cache রাখবে, মেয়াদ শেষ হওয়া কপি আর দেবে না
+      const ttl = Math.floor((livePreviewCache.nextRefreshAt - Date.now()) / 1000);
+      res.setHeader('Cache-Control', !force && ttl > 0 ? `public, s-maxage=${ttl}` : 'no-store');
       res.json({
         stories: livePreviewCache.stories,
         fetchedAt: new Date(livePreviewCache.fetchedAt).toISOString(),

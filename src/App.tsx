@@ -298,17 +298,23 @@ export default function App() {
     };
   }, [loadStoredData, loadLivePreview]);
 
-  // Live 1-second countdown timer synced to the server's nextRefreshAt timestamp
+  // Live 1-second countdown timer synced to the server's nextRefreshAt timestamp.
+  // কাউন্টডাউন শূন্য হলেই নতুন খবর আনে; সার্ভার তখনও পুরনো তথ্য দিলে ১০ সেকেন্ড পর আবার চেষ্টা করে
+  const lastAutoFetchRef = useRef(0);
   useEffect(() => {
     const tick = () => {
       if (!nextRefreshAt) return;
       const diff = Math.ceil((Date.parse(nextRefreshAt) - Date.now()) / 1000);
       setSecondsLeft(Math.max(0, diff));
+      if (diff <= 0 && Date.now() - lastAutoFetchRef.current >= 10_000) {
+        lastAutoFetchRef.current = Date.now();
+        loadLivePreview(false, true);
+      }
     };
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [nextRefreshAt]);
+  }, [nextRefreshAt, loadLivePreview]);
 
   // Reset pagination when filters or sort change
   useEffect(() => {

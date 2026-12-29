@@ -530,8 +530,15 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleProvider);
       notify('সফলভাবে সাইন ইন হয়েছে।');
-    } catch {
-      notify('সাইন ইন বাতিল হয়েছে অথবা পপআপ ব্লক করা আছে।', 'error');
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? '';
+      const message =
+        code === 'auth/unauthorized-domain'
+          ? `Firebase-এ এই domain অনুমোদিত নয়। Authorized domains-এ ${window.location.hostname} যোগ করুন।`
+          : code === 'auth/popup-blocked'
+            ? 'ব্রাউজার পপআপ ব্লক করেছে। পপআপ অনুমতি দিয়ে আবার চেষ্টা করুন।'
+            : `সাইন ইন হয়নি (${code || 'অজানা সমস্যা'})`;
+      notify(message, 'error');
     }
   };
 

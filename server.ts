@@ -1489,6 +1489,36 @@ async function refreshLiveCache(): Promise<void> {
   return refreshInProgress;
 }
 
+// শুধু verified admin email-এর Firebase login থাকলে এই API গুলো চলবে
+const ADMIN_EMAIL = 'mehedi.relyn@gmail.com';
+const FIREBASE_WEB_API_KEY = 'AIzaSyDxG3hOw8Zdj7lnIfdszOqMADctrrNIxd8'; // public web key (firebase-applet-config.json)
+
+async function requireAdmin(req: Request, res: Response, next: () => void) {
+  const idToken = String(req.headers.authorization ?? '').replace(/^Bearer /, '');
+  try {
+    if (idToken) {
+      const r = await fetch(
+        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_WEB_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken }),
+          signal: AbortSignal.timeout(6000),
+        },
+      );
+      const data = (await r.json()) as { users?: Array<{ email?: string; emailVerified?: boolean }> };
+      const user = data.users?.[0];
+      if (user?.emailVerified && user.email?.toLowerCase() === ADMIN_EMAIL) {
+        next();
+        return;
+      }
+    }
+  } catch (err) {
+    console.error('Admin check failed:', err);
+  }
+  res.status(401).json({ ok: false, error: 'এই কাজের জন্য admin login প্রয়োজন।' });
+}
+
 function createApp() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
@@ -1538,7 +1568,7 @@ function createApp() {
     }
   });
 
-  app.post('/api/collect-news', async (req: Request, res: Response) => {
+  app.post('/api/collect-news', requireAdmin, async (req: Request, res: Response) => {
     try {
       const rawFeeds = Array.isArray(req.body?.sources) ? req.body.sources : [];
       const customFeeds = rawFeeds
@@ -1680,7 +1710,7 @@ Return ONLY pure JSON (no prose):
     }
   });
 
-  app.post('/api/summarize-story', async (req: Request, res: Response) => {
+  app.post('/api/summarize-story', requireAdmin, async (req: Request, res: Response) => {
     try {
       const headline = String(req.body?.headline ?? '').trim().slice(0, 260);
       const notes = String(req.body?.notes ?? '').trim().slice(0, 2000);
@@ -1728,7 +1758,7 @@ Return JSON:
     }
   });
 
-  app.post('/api/test-rss', async (req: Request, res: Response) => {
+  app.post('/api/test-rss', requireAdmin, async (req: Request, res: Response) => {
     try {
       const rssUrl = String(req.body?.rssUrl ?? '').trim();
       const name = String(req.body?.name ?? 'Feed').trim().slice(0, 60);

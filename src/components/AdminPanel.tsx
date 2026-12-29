@@ -1,3 +1,4 @@
+import { auth } from '../lib/firebase';
 import { useCallback, useEffect, useState } from 'react';
 import {
   BarChart3,
@@ -59,6 +60,11 @@ interface AdminPanelProps {
   onSignOut: () => Promise<void>;
   onRefreshAll: () => Promise<void>;
   onNotify: (msg: string, tone?: 'ok' | 'error') => void;
+}
+
+async function adminHeaders(): Promise<Record<string, string>> {
+  const token = await auth.currentUser?.getIdToken();
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` };
 }
 
 export function AdminPanel({
@@ -202,7 +208,7 @@ export function AdminPanel({
     try {
       const res = await fetch('/api/summarize-story', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await adminHeaders(),
         body: JSON.stringify({ headline: stTitle, notes: stSummary }),
       });
       const data = await res.json();
@@ -306,7 +312,7 @@ export function AdminPanel({
       const enabledSources = sources.filter((s) => s.enabled);
       const res = await fetch('/api/collect-news', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await adminHeaders(),
         body: JSON.stringify({ sources: enabledSources }),
       });
       const data = await res.json();
@@ -393,7 +399,7 @@ export function AdminPanel({
     try {
       const res = await fetch('/api/test-rss', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await adminHeaders(),
         body: JSON.stringify({ rssUrl: srcRss, name: srcName, domain: srcDomain, category: srcCat }),
       });
       const data = await res.json();

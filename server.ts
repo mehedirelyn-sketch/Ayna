@@ -9,6 +9,8 @@ import net from 'net';
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
+// Vercel-এ কোনো সবসময়-চালু সার্ভার থাকে না; app শুধু export করা হয়
+const isVercel = Boolean(process.env.VERCEL);
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -1487,7 +1489,7 @@ async function refreshLiveCache(): Promise<void> {
   return refreshInProgress;
 }
 
-async function createApp() {
+function createApp() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
@@ -1513,6 +1515,10 @@ async function createApp() {
       if (!livePreviewCache) {
         res.status(503).json({ error: 'এই মুহূর্তে সংবাদ সংগ্রহ করা যায়নি। একটু পরে আবার চেষ্টা করুন।' });
         return;
+      }
+      // Vercel CDN ৩ মিনিট cache রাখে, ফলে প্রতি ভিজিটে নতুন করে ফিড আনতে হয় না
+      if (!force) {
+        res.setHeader('Cache-Control', 'public, s-maxage=180, stale-while-revalidate=600');
       }
       res.json({
         stories: livePreviewCache.stories,
@@ -1752,8 +1758,17 @@ Return JSON:
     }
   });
 
+  return app;
+}
+
+const app = createApp();
+export default app;
+
+// লোকাল কম্পিউটার বা AI Studio-তে চালানোর জন্য
+async function startServer() {
   if (!isProd) {
-    const { createServer: createViteServer } = await import('vite');
+    const viteModule = 'vite';
+    const { createServer: createViteServer } = await import(viteModule);
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1779,4 +1794,6 @@ Return JSON:
   });
 }
 
-createApp();
+if (!isVercel) {
+  startServer();
+}
